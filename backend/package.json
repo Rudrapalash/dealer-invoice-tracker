@@ -1,0 +1,22 @@
+{
+  "name": "dealer-invoice-backend",
+  "version": "1.0.0",
+  "description": "Backend API for dealer invoice and payment tracker",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --runInBand",
+    "test:api": "jest --runInBand tests/api.test.js",
+    "test:sql": "node scripts/checkStoredProcs.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "mssql": "^11.0.1"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "supertest": "^7.1.1"
+  }
+}

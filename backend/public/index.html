@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" ng-app="dealerInvoiceApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dealer Invoice & Payment Tracker</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  </head>
+  <body ng-controller="MainController as vm">
+    <main class="container">
+      <h1>Dealer Invoice & Payment Tracker</h1>
+      <div class="error-banner" ng-if="vm.error">{{ vm.error }}</div>
+
+      <section class="panel">
+        <label for="dealerSelect">Dealer</label>
+        <select id="dealerSelect" ng-model="vm.selectedDealerId" ng-options="d.dealer_id as d.dealer_name for d in vm.dealers" ng-change="vm.loadDealerData()">
+          <option value="">-- Select dealer --</option>
+        </select>
+      </section>
+
+      <section class="panel" ng-if="vm.kpi">
+        <h2>KPI</h2>
+        <div class="grid">
+          <div>Total Invoices: {{ vm.kpi.total_invoices || 0 }}</div>
+          <div>Total Billed: {{ vm.kpi.total_billed | currency }}</div>
+          <div>Total Collected: {{ vm.kpi.total_collected | currency }}</div>
+          <div>Outstanding: {{ vm.kpi.outstanding_balance | currency }}</div>
+          <div>Avg Credit Days: {{ vm.kpi.avg_credit_days | number:2 }}</div>
+          <div>DSO-style Metric: {{ vm.kpi.dso_style_metric | number:2 }}</div>
+        </div>
+      </section>
+
+      <section class="panel" ng-if="vm.invoices.length">
+        <h2>Invoices</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Number</th>
+              <th>Date</th>
+              <th>Due</th>
+              <th>Amount</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="inv in vm.invoices">
+              <td>{{ inv.invoice_number }}</td>
+              <td>{{ inv.invoice_date | date:'yyyy-MM-dd' }}</td>
+              <td>{{ inv.due_date | date:'yyyy-MM-dd' }}</td>
+              <td>{{ inv.invoice_amount | currency }}</td>
+              <td>{{ inv.paid_amount | currency }}</td>
+              <td>{{ inv.balance_amount | currency }}</td>
+              <td>{{ inv.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" ng-if="vm.selectedDealerId">
+        <h2>Record Payment (Single or Multi-Allocation)</h2>
+        <form ng-submit="vm.submitPayment()">
+          <div class="form-row">
+            <input type="date" ng-model="vm.payment.paymentDate" required />
+            <input type="number" step="0.01" ng-model="vm.payment.amount" placeholder="Total Amount" required />
+            <input type="text" ng-model="vm.payment.referenceNo" placeholder="Reference No" />
+          </div>
+          <textarea ng-model="vm.payment.notes" placeholder="Notes"></textarea>
+          <h3>Allocations</h3>
+          <div ng-repeat="a in vm.payment.allocations" class="form-row">
+            <select ng-model="a.invoice_id" ng-options="i.invoice_id as i.invoice_number for i in vm.invoices" required></select>
+            <input type="number" step="0.01" ng-model="a.allocated_amount" placeholder="Allocated Amount" required />
+          </div>
+          <button type="button" ng-click="vm.addAllocation()">Add Allocation</button>
+          <button type="submit">Submit Payment</button>
+        </form>
+      </section>
+
+      <section class="panel" ng-if="vm.selectedDealerId">
+        <h2>Export Statement (JSON)</h2>
+        <div class="form-row">
+          <input type="date" ng-model="vm.statement.fromDate" />
+          <input type="date" ng-model="vm.statement.toDate" />
+          <button ng-click="vm.exportStatement()">Export</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Audit Trail</h2>
+        <button ng-click="vm.loadAudit()">Refresh Audit</button>
+        <ul>
+          <li ng-repeat="audit in vm.auditRecords">
+            {{ audit.created_at | date:'yyyy-MM-dd HH:mm:ss' }} - {{ audit.event_type }} - {{ audit.details }}
+          </li>
+        </ul>
+      </section>
+
+      <p class="message">{{ vm.message }}</p>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
